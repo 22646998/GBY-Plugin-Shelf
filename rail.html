@@ -1,0 +1,155 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>GBY-Plugin Shelf</title><style>
+:root{color-scheme:light dark;--bg:#fff;--border:#e6e8ef;--over:#eff3fb;--ink:#707989;--active:#dfeaff}
+@media(prefers-color-scheme:dark){:root{--bg:#232429;--border:#373940;--over:#363942;--ink:#b8bfcd;--active:#334870}}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);border-right:none;border-radius:11px 0 0 11px;padding:3px 0}
+nav{flex:1;display:flex;flex-direction:column;min-height:0;padding:0 3px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+nav::-webkit-scrollbar{display:none}
+button{appearance:none;display:flex;flex:none;align-items:center;justify-content:center;position:relative;padding:0;border:0;border-radius:8px;width:36px;height:38px;background:transparent;color:var(--ink);cursor:pointer;margin:1px auto;font:600 13px/1 -apple-system,BlinkMacSystemFont,sans-serif}
+button:hover,button:focus-visible{background:var(--over);color:#3576eb;outline:0}
+button:active{background:var(--active)}
+button:active>span,button:active>img{transform:scale(.94)}
+img,span{display:grid;place-items:center;width:25px;height:25px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+span{width:23px;height:23px;color:#fff;border-radius:6px;background:linear-gradient(150deg,var(--one),var(--two));box-shadow:inset 0 0 0 .5px #0001;font-weight:700}
+button.multi:after{content:"";position:absolute;right:2px;bottom:3px;width:0;height:0;border:2px solid transparent;border-right-color:currentColor;border-bottom-color:currentColor;opacity:.6}
+footer{padding:0 3px;flex:none}
+footer:before{content:"";display:block;margin:3px auto;width:24px;border-top:1px solid var(--border)}
+footer button{height:25px;margin:0 auto}
+button[aria-pressed=true]{background:var(--active);color:#3974ee}
+button[aria-pressed=true]:before{content:"";position:absolute;right:-3px;top:12px;height:14px;width:3px;background:#477fff;border-radius:3px 0 0 3px}
+button[data-id="local.gby.sketch.projection25d"][aria-pressed=true]:before{background:#7263f5}
+button[data-id="local.gby.sketch.projection25d"][aria-pressed=true]{background:#edeaff}
+@media(prefers-color-scheme:dark){button[data-id="local.gby.sketch.projection25d"][aria-pressed=true]{background:#423d6a}}
+nav button{touch-action:none;-webkit-user-drag:none}
+.dragging,.dragging button{cursor:grabbing}
+button.vacant{background:var(--over);border:1px dashed #799efe}
+button.vacant>* ,button.vacant:after,button.vacant:before{visibility:hidden}
+button.floating{position:fixed;z-index:5;pointer-events:none;margin:0;background:var(--bg);box-shadow:0 2px 7px #13204633,0 0 0 1px #86acfc}
+button.floating img{transform:scale(1.04)}
+</style></head>
+<body>
+<nav id="tools" aria-label="Sketch 插件"></nav>
+<footer><button id="more" aria-label="插件栏菜单" aria-haspopup="menu"><svg width="18" height="16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.55"/><circle cx="9" cy="8" r="1.55"/><circle cx="15" cy="8" r="1.55"/></svg></button></footer>
+<script>
+'use strict';
+const nav=document.getElementById('tools'),more=document.getElementById('more');
+const send=(op,id='',y=0)=>window.webkit.messageHandlers.pluginShelf.postMessage(JSON.stringify({op,id,y}));
+const colors=[['#fb925d','#e34d2d'],['#9b80fd','#5b42db'],['#48c8b4','#138d8f'],['#58b1f9','#2856d8'],['#ff8497','#df4084'],['#7f8fa8','#3f4b65']];
+let drag=null,frame=0,blockClick=false;
+function beginDrag(e,b){
+ if(e.button!==0||!e.isPrimary||e.ctrlKey||drag||nav.children.length<2)return;
+ const box=b.getBoundingClientRect();
+ drag={id:e.pointerId,b,y0:e.clientY,y:e.clientY,offset:e.clientY-box.top,active:false,items:[...nav.children]};
+ b.setPointerCapture(e.pointerId);
+}
+function place(){
+ const d=drag;if(!d?.active)return;
+ const rect=nav.getBoundingClientRect();
+ const height=40;
+ const y=d.y-d.offset;
+ d.ghost.style.top=Math.round(Math.min(rect.bottom-38,Math.max(rect.top,y)))+'px';
+ const index=Math.max(0,Math.min(d.items.length-1,Math.floor((y+19-rect.top+nav.scrollTop)/height)));
+ if(index===d.index)return;
+ d.index=index;
+ const ordered=d.items.filter(b=>b!==d.b);ordered.splice(index,0,d.b);
+ ordered.forEach((el,i)=>el.style.order=i);
+}
+function autoscroll(){
+ if(!drag?.active)return;
+ const rect=nav.getBoundingClientRect();
+ const amount=drag.y<rect.top+16?-5:drag.y>rect.bottom-16?5:0;
+ if(amount&&nav.scrollHeight>nav.clientHeight){nav.scrollTop+=amount;place()}
+ frame=requestAnimationFrame(autoscroll)
+}
+function moveDrag(e){
+ const d=drag;
+ if(!d||e.pointerId!==d.id)return;
+ if(!(e.buttons&1)){stopDrag(false);return}
+ d.y=e.clientY;
+ if(!d.active){
+  if(Math.abs(d.y-d.y0)<5)return;
+  d.active=true;blockClick=true;send('leave');
+  const box=d.b.getBoundingClientRect(),ghost=d.ghost=d.b.cloneNode(true);
+  ghost.removeAttribute('data-id');ghost.removeAttribute('aria-pressed');
+  ghost.setAttribute('aria-hidden','true');ghost.tabIndex=-1;ghost.classList.add('floating');
+  ghost.style.left=box.left+'px';document.body.append(ghost);
+  d.b.classList.add('vacant');document.body.classList.add('dragging');
+  frame=requestAnimationFrame(autoscroll)
+ }
+ e.preventDefault();place()
+}
+function stopDrag(save){
+ if(!drag)return;
+ const d=drag;drag=null;cancelAnimationFrame(frame);
+ if(d.b.hasPointerCapture(d.id))d.b.releasePointerCapture(d.id);
+ if(!d.active)return;
+ d.ghost.remove();d.b.classList.remove('vacant');document.body.classList.remove('dragging');
+ const changed=save&&d.index!==d.items.indexOf(d.b);
+ if(changed){
+  const list=d.items.filter(b=>b!==d.b);list.splice(d.index,0,d.b);
+  const pos=nav.scrollTop;
+  nav.insertBefore(d.b,list[d.index+1]||null);
+  nav.scrollTop=pos;
+  window.webkit.messageHandlers.pluginShelf.postMessage(JSON.stringify({op:'order',ids:list.map(b=>b.dataset.id)}))
+ }
+ d.items.forEach(b=>b.style.removeProperty('order'));
+}
+document.addEventListener('pointerdown',()=>{blockClick=false},true);
+document.addEventListener('pointermove',moveDrag,{capture:true,passive:false});
+document.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)stopDrag(true)},true);
+for(const event of ['pointercancel','lostpointercapture'])document.addEventListener(event,e=>{
+ if(drag&&e.pointerId===drag.id)stopDrag(false)
+},true);
+document.addEventListener('click',e=>{
+ if(blockClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();blockClick=false}
+},true);
+document.addEventListener('dragstart',e=>e.preventDefault());
+window.addEventListener('blur',()=>stopDrag(false));
+window.activePanel=id=>{
+ for(const b of nav.children)if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(id===b.dataset.id))
+};
+function wire(b,id,label,multi,panel=false){
+ if(id)b.onpointerdown=e=>beginDrag(e,b);
+ if(panel){
+  b.setAttribute('aria-pressed','false');
+  if(multi)b.oncontextmenu=e=>{e.preventDefault();if(!drag?.active)notify('menu')};
+ }
+
+ b.dataset.id=id;b.setAttribute('aria-label',label);
+ if(multi&&!panel){b.classList.add('multi');b.setAttribute('aria-haspopup','menu')}
+ function notify(op){const r=b.getBoundingClientRect();send(op,id,Math.round(r.top+r.height/2))}
+ b.onmouseenter=()=>{if(!drag)notify('hover')};b.onmouseleave=()=>send('leave');
+ b.onfocus=()=>{if(b.matches(':focus-visible'))notify('hover')};b.onblur=()=>send('leave');
+ b.onclick=()=>notify('launch')
+}
+function letter(b,label){
+ const s=document.createElement('span'),n=(label.match(/[A-Za-z0-9\u3400-\u9fff]/)||['?'])[0].toUpperCase();
+ const pair=colors[n.charCodeAt(0)%colors.length];s.style.setProperty('--one',pair[0]);s.style.setProperty('--two',pair[1]);s.textContent=n;
+ b.replaceChildren(s)
+}
+window.loadTools=(rows,active)=>{
+ stopDrag(false);
+ const frag=document.createDocumentFragment(),prev=nav.scrollTop;
+ for(const row of rows){
+  const b=document.createElement('button');wire(b,row.id,row.name,row.multi,row.panel);
+  if(row.icon){
+   const img=document.createElement('img');img.draggable=false;img.alt='';img.onerror=()=>letter(b,row.name);img.src=row.icon;b.append(img)
+  }else letter(b,row.name);
+  frag.append(b)
+ }
+ nav.replaceChildren(frag);nav.scrollTop=prev;window.activePanel(active)
+};
+wire(more,'','管理与刷新插件',false);
+nav.addEventListener('scroll',()=>send('leave'),{passive:true});
+window.addEventListener('blur',()=>send('leave'));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){stopDrag(false);send('leave');document.activeElement.blur();return}
+ if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+ const a=[...document.querySelectorAll('button')];e.preventDefault();
+ a[(a.indexOf(document.activeElement)+(e.key==='ArrowUp'?-1:1)+a.length)%a.length].focus()
+});
+window.gbyLayoutSync=()=>send('syncDock');window.closeRail=()=>send('close');window.refreshRail=()=>send('refresh');send('ready')
+</script></body></html>
