@@ -2,7 +2,7 @@
 
 把常用的 Sketch 插件放在画布旁。
 
-**[下载 GBY-Plugin Shelf v0.2.9（ZIP）](https://github.com/22646998/GBY-Plugin-Shelf/raw/refs/heads/main/GBY-Plugin-Shelf-0.2.9.zip)**　·　适用于 macOS 上的 Sketch
+**[下载 GBY-Plugin Shelf v0.2.9（ZIP）](https://github.com/22646998/GBY-Plugin-Shelf/releases/download/v0.2.9/GBY-Plugin-Shelf-0.2.9.zip)**　·　适用于 macOS 上的 Sketch
 
 ![GBY-Plugin Shelf v0.2.9 的插件快捷栏面板与示例](preview.png)
 
