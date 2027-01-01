@@ -188,7 +188,8 @@ var panels=[
  {id:'local.gby.sketch.cloud',cmd:'cloud.open',label:'词云',key:'local.gby.sketch.cloud.shelf',toggle:'window.toggleCloud()'},
  {id:'local.gby.sketch.bar',cmd:'bar.open',label:'柱状图',key:'local.gby.sketch.bar.shelf',toggle:'window.toggleBar()'},
  {id:'local.gby.sketch.heat',cmd:'heat.open',label:'关键词热度表',key:'local.gby.sketch.heat.shelf',toggle:'window.toggleHeat()'},
- {id:'local.gby.sketch.thiings',cmd:'thiings.open',label:'3D 图标库',key:'local.gby.sketch.thiings.shelf',toggle:'window.toggleThiings()'}
+ {id:'local.gby.sketch.thiings',cmd:'thiings.open',label:'3D 图标库',key:'local.gby.sketch.thiings.shelf',toggle:'window.toggleThiings()'},
+ {id:'local.gby.sketch.chinalogo',cmd:'logo.open',label:'中国品牌 Logo',key:'local.gby.sketch.chinalogo.shelf',toggle:'window.toggleLogo()'}
 ];
 function matchPanel(id){
  for(var n=0;n<panels.length;n++)if(panels[n].id===id)return panels[n];

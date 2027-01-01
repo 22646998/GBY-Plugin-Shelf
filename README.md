@@ -1,10 +1,10 @@
 # GBY-Plugin Shelf · 插件快捷栏
 
-把常用的 Sketch 插件放在画布旁。
+把常用的 Sketch 插件放在画布旁。打开 GBY-China Logo 时，快捷栏会贴在面板左侧，点击对应图标可展开或收起面板。
 
-**[下载 GBY-Plugin Shelf v0.2.11（ZIP）](https://github.com/22646998/GBY-Plugin-Shelf/releases/download/v0.2.11/GBY-Plugin-Shelf-0.2.11.zip)**　·　适用于 macOS 上的 Sketch
+**[下载 GBY-Plugin Shelf v0.2.12（ZIP）](https://github.com/22646998/GBY-Plugin-Shelf/releases/download/v0.2.12/GBY-Plugin-Shelf-0.2.12.zip)**　·　适用于 macOS 上的 Sketch
 
-![GBY-Plugin Shelf v0.2.11 · 插件快捷栏面板与示例](preview.png)
+![GBY-Plugin Shelf v0.2.12 · 插件快捷栏面板与示例](preview.png)
 
 **支持二次编辑。** 快捷栏的排列可以随时更改。拖动图标重新排序，安装或停用插件后可刷新列表。仓库也提供快捷栏界面和逻辑源码。
 
@@ -40,6 +40,6 @@
 python3 build.py
 ```
 
-生成的安装包位于 `dist/GBY-Plugin-Shelf-0.2.11.zip`。
+生成的安装包位于 `dist/GBY-Plugin-Shelf-0.2.12.zip`。
 
 构建时还会生成 dist/appcast.json。发布新版时，先将 ZIP 上传到对应的 GitHub Release，再用构建生成的 JSON 更新仓库根目录的 appcast.json。如果在自己的仓库发布，请同时修改 manifest.json 中的 homepage 和 appcast 地址。
