@@ -1,7 +1,7 @@
 {
   "name": "GBY-Plugin Shelf",
   "identifier": "local.pluginshelf.sketch",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "author": "GBY",
   "description": "统一竖排插件栏，支持拖动排序和单击切换 GBY 侧栏。自动列出 Sketch 中有菜单命令的已启用插件。",
   "commands": [
@@ -43,5 +43,7 @@
       "-",
       "rail.startup"
     ]
-  }
+  },
+  "appcast": "https://raw.githubusercontent.com/22646998/GBY-Plugin-Shelf/main/appcast.json",
+  "homepage": "https://github.com/22646998/GBY-Plugin-Shelf"
 }
