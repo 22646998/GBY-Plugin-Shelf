@@ -2,9 +2,9 @@
 
 把常用的 Sketch 插件放在画布旁。
 
-**[下载 GBY-Plugin Shelf v0.2.10（ZIP）](https://github.com/22646998/GBY-Plugin-Shelf/releases/download/v0.2.10/GBY-Plugin-Shelf-0.2.10.zip)**　·　适用于 macOS 上的 Sketch
+**[下载 GBY-Plugin Shelf v0.2.11（ZIP）](https://github.com/22646998/GBY-Plugin-Shelf/releases/download/v0.2.11/GBY-Plugin-Shelf-0.2.11.zip)**　·　适用于 macOS 上的 Sketch
 
-![GBY-Plugin Shelf v0.2.10 · 插件快捷栏面板与示例](preview.png)
+![GBY-Plugin Shelf v0.2.11 · 插件快捷栏面板与示例](preview.png)
 
 **支持二次编辑。** 快捷栏的排列可以随时更改。拖动图标重新排序，安装或停用插件后可刷新列表。仓库也提供快捷栏界面和逻辑源码。
 
@@ -30,7 +30,7 @@
 
 ## 从源码构建
 
-插件源码可二次编辑。修改后可自行重新打包。
+插件源码可二次编辑。修改后可自行重新打包。插件图标的[矢量源文件](icon.svg)和 [128 × 128 PNG](icon.png) 也在仓库内。
 
 [main.js](main.js) 负责与 Sketch 通信，[rail.html](rail.html) 是插件界面，[manifest.json](manifest.json) 定义菜单和命令。
 
@@ -40,6 +40,6 @@
 python3 build.py
 ```
 
-生成的安装包位于 `dist/GBY-Plugin-Shelf-0.2.10.zip`。
+生成的安装包位于 `dist/GBY-Plugin-Shelf-0.2.11.zip`。
 
 构建时还会生成 dist/appcast.json。发布新版时，先将 ZIP 上传到对应的 GitHub Release，再用构建生成的 JSON 更新仓库根目录的 appcast.json。如果在自己的仓库发布，请同时修改 manifest.json 中的 homepage 和 appcast 地址。

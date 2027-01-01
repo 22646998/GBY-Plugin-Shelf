@@ -5,6 +5,7 @@ import json
 
 ROOT = Path(__file__).resolve().parent
 FILES = {
+    "icon.png": "Resources/icon.png",
     "rail.html": "Resources/rail.html",
     "main.js": "Sketch/main.js",
     "manifest.json": "Sketch/manifest.json"
