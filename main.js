@@ -28,30 +28,48 @@ function activeHost(){
   }
   return visible;
 }
-function rightEdge(root){
-  var b=root.bounds(),edge=b.origin.x+b.size.width;
+// The same split can report [sidebar, canvas, inspector] or
+// [sidebar, inspector, canvas]. Never infer geometry from subview indices.
+function gbyCanvas(root){
+  var bounds=root.bounds(),left=Number(bounds.origin.x),right=left+Number(bounds.size.width);
+  function box(view){
+    var f=view.convertRect_toView(view.bounds(),root);
+    var x=Number(f.origin.x),width=Number(f.size.width);
+    if(width<15 || x+width<=left || x>=right)return null;
+    return {left:Math.max(left,x),right:Math.min(right,x+width)};
+  }
+  try{
+    var host=root.window(),doc=host.windowController().document();
+    var view=doc&&doc.contentDrawView();
+    if(view&&view.window()&&view.window().isEqual(host)&&!view.isHidden()){
+      var canvas=box(view);
+      if(canvas)return canvas;
+    }
+  }catch(ignore){}
+  // A document may still be attaching its drawing view during tab switches.
   var subs=root.subviews();
-  var found=false;
   for(var i=0;i<subs.count();i++){
     var split=subs.objectAtIndex(i);
     if(!split.isKindOfClass(NSSplitView.class())||!split.isVertical()||split.isHidden())continue;
-    var panes=split.subviews();
-    for(var j=panes.count()-1;j>=0;j--){
-      var pane=panes.objectAtIndex(j);
-      if(pane.isHidden()||split.isSubviewCollapsed(pane))continue;
-      var box=pane.convertRect_toView(pane.bounds(),root);
-      if(box.size.width<15)continue;
-      if(j>=2 || (j>0 && box.size.width<Math.min(485,b.size.width*.43))){
-        edge=box.origin.x-1;
-      }
-      found=true;
-      break;
+    var items=split.subviews(),visible=[];
+    for(var j=0;j<items.count();j++){
+      var item=items.objectAtIndex(j);
+      if(item.isHidden()||split.isSubviewCollapsed(item))continue;
+      var rect=box(item);
+      if(rect)visible.push(rect);
     }
-    break;
+    visible.sort(function(a,b){return a.left-b.left});
+    if(visible.length===3)return visible[1];
+    if(visible.length===2){
+      var first=visible[0],last=visible[1];
+      return first.right-first.left>last.right-last.left?first:last;
+    }
+    if(visible.length===1)return visible[0];
   }
-  if(!found)edge-=Math.min(262,b.size.width*.29);
-  return Math.floor(edge);
+  return {left:left,right:right-Math.min(262,(right-left)*.29)};
 }
+
+function rightEdge(root){return Math.floor(gbyCanvas(root).right)}
 // Only commands actually present in Sketch's Plugins menu are launchable.
 // Neither script paths nor selectors are accepted from the WebView.
 function pluginMenu(){
@@ -179,17 +197,18 @@ function chooseCommands(items,management,host,anchor,delegate){
 // plugins keep their menu behavior. Never infer commands from display names.
 var prefs=require('sketch/settings'),orderKey='launchOrder.v1';
 var panels=[
- {id:'local.iconshelf.sketch',cmd:'shelf.open',label:'图标库',key:'local.iconshelf.sketch.shelf2',toggle:'window.toggleShelf()'},
- {id:'local.gby.sketch.projection25d',cmd:'iso.open',label:'等轴测投影',key:'local.gby.sketch.projection25d.shelf',toggle:'window.toggleIso()'},
- {id:'local.gby.sketch.chart',cmd:'chart.open',label:'饼图与环形图',key:'local.gby.sketch.chart.shelf',toggle:'window.toggleChart()'},
- {id:'local.gby.sketch.splitshape',cmd:'split.open',label:'分割图形',key:'local.gby.sketch.splitshape.shelf',toggle:'window.toggleSplit()'},
- {id:'local.gby.sketch.rename',cmd:'rename.open',label:'批量重命名',key:'local.gby.sketch.rename.shelf',toggle:'window.toggleRename()'},
- {id:'local.gby.sketch.line',cmd:'line.open',label:'折线图',key:'local.gby.sketch.line.shelf',toggle:'window.toggleLine()'},
- {id:'local.gby.sketch.cloud',cmd:'cloud.open',label:'词云',key:'local.gby.sketch.cloud.shelf',toggle:'window.toggleCloud()'},
- {id:'local.gby.sketch.bar',cmd:'bar.open',label:'柱状图',key:'local.gby.sketch.bar.shelf',toggle:'window.toggleBar()'},
- {id:'local.gby.sketch.heat',cmd:'heat.open',label:'关键词热度表',key:'local.gby.sketch.heat.shelf',toggle:'window.toggleHeat()'},
- {id:'local.gby.sketch.thiings',cmd:'thiings.open',label:'3D 图标库',key:'local.gby.sketch.thiings.shelf',toggle:'window.toggleThiings()'},
- {id:'local.gby.sketch.chinalogo',cmd:'logo.open',label:'中国品牌 Logo',key:'local.gby.sketch.chinalogo.shelf',toggle:'window.toggleLogo()'}
+ {id:'local.iconshelf.sketch',cmd:'shelf.open',label:'图标库',key:'local.iconshelf.sketch.shelf2',bridge:'iconShelf',toggle:'window.toggleShelf()'},
+ {id:'local.gby.sketch.projection25d',cmd:'iso.open',label:'等轴测投影',key:'local.gby.sketch.projection25d.shelf',bridge:'isoView',toggle:'window.toggleIso()'},
+ {id:'local.gby.sketch.chart',cmd:'chart.open',label:'饼图与环形图',key:'local.gby.sketch.chart.shelf',bridge:'chartView',toggle:'window.toggleChart()'},
+ {id:'local.gby.sketch.splitshape',cmd:'split.open',label:'分割图形',key:'local.gby.sketch.splitshape.shelf',bridge:'splitView',toggle:'window.toggleSplit()'},
+ {id:'local.gby.sketch.rename',cmd:'rename.open',label:'批量重命名',key:'local.gby.sketch.rename.shelf',bridge:'renameView',toggle:'window.toggleRename()'},
+ {id:'local.gby.sketch.line',cmd:'line.open',label:'折线图',key:'local.gby.sketch.line.shelf',bridge:'lineView',toggle:'window.toggleLine()'},
+ {id:'local.gby.sketch.cloud',cmd:'cloud.open',label:'词云',key:'local.gby.sketch.cloud.shelf',bridge:'cloudView',toggle:'window.toggleCloud()'},
+ {id:'local.gby.sketch.bar',cmd:'bar.open',label:'柱状图',key:'local.gby.sketch.bar.shelf',bridge:'barView',toggle:'window.toggleBar()'},
+ {id:'local.gby.sketch.heat',cmd:'heat.open',label:'关键词热度表',key:'local.gby.sketch.heat.shelf',bridge:'heatView',toggle:'window.toggleHeat()'},
+ {id:'local.gby.sketch.thiings',cmd:'thiings.open',label:'3D 图标库',key:'local.gby.sketch.thiings.shelf',bridge:'thiingsView',toggle:'window.toggleThiings()'},
+ {id:'local.gby.sketch.chinalogo',cmd:'logo.open',label:'中国品牌 Logo',key:'local.gby.sketch.chinalogo.shelf',bridge:'chinaLogoView',toggle:'window.toggleLogo()'},
+ {id:'local.gby.sketch.jelly',cmd:'jelly.open',label:'果冻动态图标',key:'local.gby.sketch.jelly.shelf',bridge:'jellyView',toggle:'window.toggleJelly()'}
 ];
 function matchPanel(id){
  for(var n=0;n<panels.length;n++)if(panels[n].id===id)return panels[n];
@@ -243,7 +262,29 @@ function onAuto(context){
  }
  timer=setTimeout(check,350)
 }
-function onRun(context){suppressAuto(!!session().objectForKey(railKey));showRail(context,false)}
+// Explicit close applies only to our known panels, including folded ones.
+// Dispatch to each panel's own cleanup path, never run third-party commands.
+function closeGBYPanels(){
+  var handles=session();
+  panels.forEach(function(panel){
+    var mounted=handles.objectForKey(panel.key);
+    if(!mounted)return;
+    try{
+      var js="window.webkit.messageHandlers."+panel.bridge+".postMessage(JSON.stringify({op:'close'}))";
+      mounted.evaluateJavaScript_completionHandler(js,null);
+    }catch(ignore){}
+  });
+}
+function onClose(context){
+  suppressAuto(true);
+  var view=session().objectForKey(railKey);
+  if(view)view.evaluateJavaScript_completionHandler("window.closeRail()",null);
+  else closeGBYPanels();
+}
+function onRun(context){
+  if(session().objectForKey(railKey)){onClose(context);return}
+  suppressAuto(false);showRail(context,false)
+}
 function onRefresh(context){suppressAuto(false);showRail(context,true)}
 function showRail(context,refreshOnly){
   var handles=NSThread.mainThread().threadDictionary(),prev=handles.objectForKey(railKey);
@@ -274,7 +315,7 @@ function showRail(context,refreshOnly){
   }
   function releaseTabs(){panels.forEach(function(p){unhide(p.id)})}
   function locate(host){
-    var r=host.contentView(),b=r.bounds(),edge=rightEdge(r),top=50,active='';
+    var r=host.contentView(),b=r.bounds(),edge=rightEdge(r),canvasRight=edge,top=50,active='';
     panels.forEach(function(p){
       var other=handles.objectForKey(p.key);
       if(hiddenTabs[p.id]&&(!other||!hiddenTabs[p.id].isEqual(other)))unhide(p.id);
@@ -287,7 +328,10 @@ function showRail(context,refreshOnly){
       }else{
         unhide(p.id);
         if(folded)top+=Math.round(frame.size.height)+6;
-        else{edge=Math.min(edge,Math.floor(frame.origin.x));active=p.id}
+        else{
+          // Ignore stale x coordinates while a panel is moving between documents.
+          edge=Math.min(edge,Math.floor(canvasRight-frame.size.width));active=p.id
+        }
       }
     });
     if(activeID!==active){activeID=active;if(ready)send('window.activePanel('+JSON.stringify(activeID)+')')}
@@ -411,7 +455,7 @@ function showRail(context,refreshOnly){
     var msg=JSON.parse(String(raw));
     if(msg.op==='syncDock'){loop();setTimeout(loop,70);return}
     if(msg.op==='order'){reorder(msg.ids);return}
-    if(msg.op==='close'){suppressAuto(true);finish();return}
+    if(msg.op==='close'){suppressAuto(true);closeGBYPanels();finish();return}
     if(msg.op==='ready'||msg.op==='refresh'){
       ready=true;if(view.window())fit(view.window(),true);if(msg.op==='refresh')ui.message('已刷新插件栏');return
     }

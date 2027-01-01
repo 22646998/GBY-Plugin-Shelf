@@ -1,10 +1,10 @@
 # GBY-Plugin Shelf · 插件快捷栏
 
-把常用的 Sketch 插件放在画布旁。打开 GBY-China Logo 时，快捷栏会贴在面板左侧，点击对应图标可展开或收起面板。
+把常用的 Sketch 插件放在画布旁。打开 GBY-Jelly 或 GBY-China Logo 时，快捷栏会贴在面板左侧，点击对应图标可展开或收起面板。
 
-**[下载 GBY-Plugin Shelf v0.2.12（ZIP）](https://github.com/22646998/GBY-Plugin-Shelf/releases/download/v0.2.12/GBY-Plugin-Shelf-0.2.12.zip)**　·　适用于 macOS 上的 Sketch
+**[下载 GBY-Plugin Shelf v0.2.13（ZIP）](https://github.com/22646998/GBY-Plugin-Shelf/releases/download/v0.2.13/GBY-Plugin-Shelf-0.2.13.zip)**　·　适用于 macOS 上的 Sketch
 
-![GBY-Plugin Shelf v0.2.12 · 插件快捷栏面板与示例](preview.png)
+![GBY-Plugin Shelf v0.2.13 · 插件快捷栏面板与示例](preview.png)
 
 **支持二次编辑。** 快捷栏的排列可以随时更改。拖动图标重新排序，安装或停用插件后可刷新列表。仓库也提供快捷栏界面和逻辑源码。
 
@@ -12,7 +12,9 @@
 
 1. 下载上方的 ZIP 文件并解压。
 2. 双击 `GBY-Plugin Shelf.sketchplugin`，在 Sketch 中确认安装。
-3. 打开 Sketch 的「插件」菜单，选择「GBY-Plugin Shelf」中的「显示或隐藏插件栏」。
+3. 打开 Sketch 的「插件」菜单，选择「GBY-Plugin Shelf」中的「显示或关闭插件栏」。
+
+选择「插件 → GBY-Plugin Shelf → 关闭插件栏及所有 GBY 面板」可一次关闭快捷栏与全部 GBY 工具面板，包括已收起的面板。切换关闭快捷栏也有相同效果。保留随 Sketch 启动的偏好，设计稿和第三方插件窗口保持打开。
 
 ## 版本更新
 
@@ -22,7 +24,8 @@
 
 1. 打开快捷栏后，可以看到当前已启用且有菜单命令的插件。
 2. 单击图标调用插件，拖动图标调整顺序。点击底部的更多按钮可管理插件。
-3. 安装新插件后可在菜单中刷新列表。预览展示了与 GBY-Chart 搭配使用的效果，图表插件需单独安装。
+3. 第三方插件按自身方式打开。只有一个可用命令时直接执行，有多个命令时显示菜单。仅提供后台操作、没有菜单入口的插件不会显示在快捷栏。
+4. 安装新插件后可在菜单中刷新列表。预览展示了与 GBY-Chart 搭配使用的效果，图表插件需单独安装。
 
 ## 资源说明
 
@@ -40,6 +43,6 @@
 python3 build.py
 ```
 
-生成的安装包位于 `dist/GBY-Plugin-Shelf-0.2.12.zip`。
+生成的安装包位于 `dist/GBY-Plugin-Shelf-0.2.13.zip`。
 
 构建时还会生成 dist/appcast.json。发布新版时，先将 ZIP 上传到对应的 GitHub Release，再用构建生成的 JSON 更新仓库根目录的 appcast.json。如果在自己的仓库发布，请同时修改 manifest.json 中的 homepage 和 appcast 地址。

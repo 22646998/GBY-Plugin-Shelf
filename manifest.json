@@ -1,12 +1,12 @@
 {
   "name": "GBY-Plugin Shelf",
   "identifier": "local.pluginshelf.sketch",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "author": "GBY",
   "description": "统一竖排插件栏，支持拖动排序和单击切换 GBY 侧栏。自动列出 Sketch 中有菜单命令的已启用插件。",
   "commands": [
     {
-      "name": "显示或隐藏插件栏",
+      "name": "显示或关闭插件栏",
       "identifier": "rail.toggle",
       "script": "main.js",
       "handler": "onRun"
@@ -33,6 +33,12 @@
           "OpenDocument": "onAuto"
         }
       }
+    },
+    {
+      "name": "关闭插件栏及所有 GBY 面板",
+      "identifier": "rail.close",
+      "script": "main.js",
+      "handler": "onClose"
     }
   ],
   "menu": {
@@ -41,7 +47,9 @@
       "rail.toggle",
       "rail.refresh",
       "-",
-      "rail.startup"
+      "rail.startup",
+      "-",
+      "rail.close"
     ]
   },
   "appcast": "https://raw.githubusercontent.com/22646998/GBY-Plugin-Shelf/main/appcast.json",
