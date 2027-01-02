@@ -208,6 +208,7 @@ var panels=[
  {id:'local.gby.sketch.heat',cmd:'heat.open',label:'关键词热度表',key:'local.gby.sketch.heat.shelf',bridge:'heatView',toggle:'window.toggleHeat()'},
  {id:'local.gby.sketch.thiings',cmd:'thiings.open',label:'3D 图标库',key:'local.gby.sketch.thiings.shelf',bridge:'thiingsView',toggle:'window.toggleThiings()'},
  {id:'local.gby.sketch.chinalogo',cmd:'logo.open',label:'中国品牌 Logo',key:'local.gby.sketch.chinalogo.shelf',bridge:'chinaLogoView',toggle:'window.toggleLogo()'},
+ {id:'local.gby.sketch.worldlogo',cmd:'worldlogo.open',label:'GBY-世界Logo',key:'local.gby.sketch.worldlogo.shelf',bridge:'worldLogoView',toggle:'window.toggleWorldLogo()'},
  {id:'local.gby.sketch.jelly',cmd:'jelly.open',label:'果冻动态图标',key:'local.gby.sketch.jelly.shelf',bridge:'jellyView',toggle:'window.toggleJelly()'}
 ];
 function matchPanel(id){
